@@ -47,7 +47,3 @@ next-env.d.ts
 
 # turbo
 .turbo
-
-# changesets
-.changeset/*.md
-!.changeset/README.md
