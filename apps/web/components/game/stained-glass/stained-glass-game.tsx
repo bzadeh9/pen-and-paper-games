@@ -260,6 +260,8 @@ export default function StainedGlassGame() {
                 layout={layout}
                 showPossibleMoves={easyMode}
                 onSectionClick={handleSectionClick}
+                player1Name={player1Name}
+                player2Name={player2Name}
               />
             </div>
           </div>
