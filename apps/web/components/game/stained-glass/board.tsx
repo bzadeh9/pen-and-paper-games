@@ -45,6 +45,8 @@ interface BoardProps {
   layout: WindowLayout;
   showPossibleMoves: boolean;
   onSectionClick: (sectionId: number) => void;
+  player1Name?: string;
+  player2Name?: string;
 }
 
 export function Board({
@@ -52,6 +54,8 @@ export function Board({
   layout,
   showPossibleMoves,
   onSectionClick,
+  player1Name = 'Player 1',
+  player2Name = 'Player 2',
 }: BoardProps) {
   const isEnded = gameState.status === 'ended';
 
@@ -257,6 +261,30 @@ export function Board({
             <p className="text-lg font-semibold text-foreground/80">
               Choose a mode and click Start Game
             </p>
+          </div>
+        </div>
+      )}
+
+      {/* Winner overlay: small, non-interactive badge pinned to the bottom of the board */}
+      {isEnded && gameState.winner && (
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex justify-center px-3"
+          role="status"
+          aria-live="polite"
+        >
+          <div className="animate-fade-up flex max-w-full items-center gap-2 rounded-full border border-foreground/10 bg-background/80 px-4 py-1.5 text-sm shadow-sm backdrop-blur-sm">
+            <span
+              aria-hidden="true"
+              className={`h-2.5 w-2.5 shrink-0 rounded-full ${
+                gameState.winner === 1 ? 'bg-periwinkle' : 'bg-powder-blush'
+              }`}
+            />
+            <span className="truncate font-semibold">
+              {gameState.winner === 1 ? player1Name : player2Name} wins
+            </span>
+            <span className="shrink-0 text-foreground/50">
+              · {gameState.player1Score}–{gameState.player2Score}
+            </span>
           </div>
         </div>
       )}
