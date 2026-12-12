@@ -1,12 +1,44 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import type { GameState } from '@/lib/games/stained-glass/types';
 import type { WindowLayout } from '@/lib/games/stained-glass/layout';
 
 const EMPTY_FILL = 'rgba(229, 231, 235, 0.3)';
 const EMPTY_FILL_FALLBACK = 'rgba(229, 231, 235, 0.5)';
 const HOVER_BRIGHTNESS_CLASS = 'hover:brightness-95'; // Slight cue without overpowering pane colors
+
+/**
+ * Palette used to fill the remaining (unclaimed) panes once the game ends.
+ * Uses the site's pastel theme colours, excluding the two player colours
+ * (periwinkle / powder-blush) so claimed panes remain distinguishable.
+ */
+const DECORATIVE_FILLS = [
+  'var(--apricot-cream)',
+  'var(--cream)',
+  'var(--tea-green)',
+  'var(--electric-aqua)',
+  'var(--baby-blue-ice)',
+  'var(--mauve)',
+];
+
+/**
+ * Randomly assign a decorative colour to each unclaimed section, avoiding
+ * giving a section the same colour as an already-coloured neighbour where possible.
+ */
+function assignDecorativeFills(sections: GameState['sections']): Map<number, string> {
+  const fills = new Map<number, string>();
+  for (const section of sections) {
+    if (section.owner !== null) continue;
+    const neighborFills = new Set(
+      section.neighbors.map((nId) => fills.get(nId)).filter(Boolean)
+    );
+    const candidates = DECORATIVE_FILLS.filter((c) => !neighborFills.has(c));
+    const pool = candidates.length > 0 ? candidates : DECORATIVE_FILLS;
+    fills.set(section.id, pool[Math.floor(Math.random() * pool.length)]);
+  }
+  return fills;
+}
 
 interface BoardProps {
   gameState: GameState;
@@ -21,12 +53,22 @@ export function Board({
   showPossibleMoves,
   onSectionClick,
 }: BoardProps) {
+  const isEnded = gameState.status === 'ended';
+
+  // Generate the decorative fills once when the game ends. Owned sections
+  // cannot change after the game has ended, so status + layout are sufficient keys.
+  const decorativeFills = useMemo(
+    () => (isEnded ? assignDecorativeFills(gameState.sections) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [isEnded, layout]
+  );
+
   const getSectionFill = (sectionId: number) => {
     const section = gameState.sections[sectionId];
     if (!section) return EMPTY_FILL_FALLBACK;
     if (section.owner === 1) return 'var(--periwinkle)';
     if (section.owner === 2) return 'var(--powder-blush)';
-    return EMPTY_FILL;
+    return decorativeFills?.get(sectionId) ?? EMPTY_FILL;
   };
 
   const getSectionStroke = (sectionId: number) => {
@@ -34,6 +76,7 @@ export function Board({
     if (!section) return 'rgba(0,0,0,0.15)';
     if (section.owner === 1) return 'rgba(120, 100, 180, 0.6)';
     if (section.owner === 2) return 'rgba(200, 120, 120, 0.6)';
+    if (decorativeFills?.has(sectionId)) return 'rgba(60, 50, 40, 0.35)';
     return 'rgba(0, 0, 0, 0.15)';
   };
 
@@ -81,6 +124,7 @@ export function Board({
 
   const getSectionClassName = (isOwned: boolean, clickable: boolean) => {
     if (isOwned) return '';
+    if (isEnded) return 'transition-[fill] duration-700 ease-out';
     if (gameState.status !== 'playing') return '';
 
     if (showPossibleMoves) {
