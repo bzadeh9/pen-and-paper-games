@@ -2,7 +2,7 @@
 
 import { GameIcon, gameColors } from '@/components/game-icon';
 import React, { useState, useCallback } from 'react';
-import { GameBoard } from '@/components/game/splatter/board';
+import dynamic from 'next/dynamic';
 import { PlayerCustomization } from '@/components/game/splatter/player-customization';
 import { GameStats } from '@/components/game/splatter/game-stats';
 import { GridSizeSelector } from '@/components/game/splatter/grid-size-selector';
@@ -20,6 +20,20 @@ import {
   CollapsibleContent,
 } from '@/components/ui/collapsible';
 import { useMediaQuery } from '@/lib/hooks/use-media-query';
+
+const GameBoard = dynamic(
+  () =>
+    import('@/components/game/splatter/board').then((mod) => mod.GameBoard),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        className="h-[360px] w-full max-w-[360px] animate-pulse rounded-lg border border-foreground/20 bg-foreground/5"
+        aria-label="Loading game board"
+      />
+    ),
+  }
+);
 
 export default function SplatterPage() {
   const [player1Color, setPlayer1Color] =
@@ -52,7 +66,7 @@ export default function SplatterPage() {
     <div className="min-h-[calc(100vh-4rem)] bg-background p-4 md:p-8">
       <div className="mx-auto max-w-6xl">
         {/* Header */}
-        <div className="mb-8 text-center">
+        <div className="mb-4 text-center md:mb-8">
           <div className="mb-4 flex justify-center">
             <div className={`flex h-16 w-16 items-center justify-center rounded-full ${gameColors['splatter'].bg}`}>
               <GameIcon id="splatter" className={`h-8 w-8 ${gameColors['splatter'].text}`} />
@@ -66,8 +80,9 @@ export default function SplatterPage() {
 
         {/* Game rules */}
         <Collapsible
+          key={`rules-${isMobile ? 'mobile' : 'desktop'}`}
           defaultOpen={!isMobile}
-          className="mb-8 rounded-lg border border-foreground/20 bg-background"
+          className="mb-4 rounded-lg border border-foreground/20 bg-background md:mb-8"
         >
           <div className="px-6 pt-6 pb-3">
             <CollapsibleTrigger>
@@ -82,17 +97,16 @@ export default function SplatterPage() {
                   <strong>Manual</strong> (take turns placing dots) mode
                 </li>
                 <li>
-                  • Once setup is complete, click &quot;Start Game&quot; to
-                  begin
+                  • Once setup is complete, tap &quot;Start Game&quot; to begin
                 </li>
                 <li>
-                  • On your turn, click one of your colored dots to perform a{' '}
-                  <strong>Single Splatter</strong> (removes only that dot)
+                  • On your turn, tap one of your colored dots to select it and
+                  preview its 3×3 blast area
                 </li>
                 <li>
-                  • Or right-click / Ctrl+Click for an{' '}
-                  <strong>Area Splatter</strong> (removes the dot and all 8
-                  surrounding cells)
+                  • Choose <strong>Single Splatter</strong> (removes only that
+                  dot) or <strong>Area Splatter</strong> (removes the dot and
+                  all 8 surrounding cells)
                 </li>
                 <li>
                   • Area Splatter removes all dots in the area, regardless of
@@ -113,10 +127,11 @@ export default function SplatterPage() {
 
         {/* Main game area */}
         <div className="grid gap-6 md:grid-cols-[1fr_2fr_1fr]">
-          {/* Left pane: Settings */}
-          <div className="flex flex-col gap-4">
+          {/* Left pane: Settings (shown below board on mobile) */}
+          <div className="order-2 flex flex-col gap-4 md:order-1">
             {/* Setup Mode Selector */}
             <Collapsible
+              key={`setup-${isMobile ? 'mobile' : 'desktop'}`}
               defaultOpen={!isMobile}
               className="rounded-lg border border-foreground/20 bg-background"
             >
@@ -138,6 +153,7 @@ export default function SplatterPage() {
 
             {/* Grid Size Selector */}
             <Collapsible
+              key={`grid-${isMobile ? 'mobile' : 'desktop'}`}
               defaultOpen={!isMobile}
               className="rounded-lg border border-foreground/20 bg-background"
             >
@@ -159,6 +175,7 @@ export default function SplatterPage() {
 
             {/* Player 1 customization */}
             <Collapsible
+              key={`p1-${isMobile ? 'mobile' : 'desktop'}`}
               defaultOpen={!isMobile}
               className="rounded-lg border border-foreground/20 bg-background"
             >
@@ -185,6 +202,7 @@ export default function SplatterPage() {
 
             {/* Player 2 customization */}
             <Collapsible
+              key={`p2-${isMobile ? 'mobile' : 'desktop'}`}
               defaultOpen={!isMobile}
               className="rounded-lg border border-foreground/20 bg-background"
             >
@@ -210,9 +228,10 @@ export default function SplatterPage() {
             </Collapsible>
           </div>
 
-          {/* Center: Game board */}
-          <div className="flex items-start justify-center">
+          {/* Center: Game board (shown first on mobile) */}
+          <div className="order-1 flex w-full items-start justify-center md:order-2">
             <GameBoard
+              key={`${gridSize}-${setupMode}`}
               player1Color={player1Color}
               player2Color={player2Color}
               player1Name={player1Name}
@@ -225,7 +244,7 @@ export default function SplatterPage() {
           </div>
 
           {/* Right pane: Stats */}
-          <div className="flex flex-col gap-4">
+          <div className="order-3 flex flex-col gap-4">
             <GameStats
               stats={stats}
               player1Name={player1Name}
