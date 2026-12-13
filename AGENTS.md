@@ -4,7 +4,15 @@ Guidance for AI coding agents working in this repository.
 
 ## Change workflow (required)
 
-Every change must end with a changeset and a pull request. Do not leave work uncommitted or only on a local branch.
+Every change must end with a changeset and a pull request. Changes are reviewed on the live preview
+environment that is deployed for each PR, so work that is uncommitted or only on a local branch cannot
+be reviewed.
+
+- Open the PR automatically as soon as the change is implemented and verified. **Do not ask** whether to
+  commit, push, or open a PR, and never end a turn with unpushed changes.
+- Follow-up changes go in a new PR (stacked on the earlier PR's branch if that PR is still open), not as
+  uncommitted edits.
+- Finish by sharing the PR link with the user.
 
 1. **Branch** – Create a descriptive feature branch from `develop` (e.g. `stained-glass-winner-overlay`). Never commit directly to `develop` or `main`.
 2. **Changeset** – Add a changeset file in `.changeset/` describing the change:
