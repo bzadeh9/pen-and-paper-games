@@ -5,8 +5,14 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { ThemeToggle } from './theme-toggle';
+import { WhatsNewDialog } from './whats-new-dialog';
+import type { WhatsNewEntry } from '@/lib/whats-new';
 
-export function Header() {
+interface HeaderProps {
+  whatsNewEntries?: WhatsNewEntry[];
+}
+
+export function Header({ whatsNewEntries = [] }: HeaderProps) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
@@ -64,8 +70,11 @@ export function Header() {
             ))}
           </nav>
 
-          {/* Right side: Theme Toggle & Mobile Menu */}
+          {/* Right side: What's New, Theme Toggle & Mobile Menu */}
           <div className="flex items-center space-x-2">
+            <div className="hidden md:block">
+              <WhatsNewDialog entries={whatsNewEntries} variant="desktop" />
+            </div>
             <ThemeToggle />
 
             {/* Mobile menu button */}
@@ -126,6 +135,11 @@ export function Header() {
                   {item.name}
                 </Link>
               ))}
+              <WhatsNewDialog
+                entries={whatsNewEntries}
+                variant="mobile"
+                onMobileSelect={() => setMobileMenuOpen(false)}
+              />
             </nav>
           </div>
         )}
