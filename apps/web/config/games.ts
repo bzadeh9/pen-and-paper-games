@@ -118,6 +118,14 @@ export const games: GameMetadata[] = [
     tags: ['2-Player', 'Area Control'],
   },
   {
+    id: 'bin-it',
+    name: 'Bin It',
+    description: 'Roll four times, bin one digit, and build the highest 3-digit number!',
+    href: '/games/bin-it',
+    category: 'Strategy',
+    tags: ['2-Player', 'Quick', 'Family'],
+  },
+  {
     id: 'abbee-and-dot',
     name: 'Abbee & Dot',
     description: 'Baha\'i Ayyam-i-Ha games with Abbee and Dot the bees!',
