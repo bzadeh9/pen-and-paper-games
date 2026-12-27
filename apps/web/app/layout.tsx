@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { Header } from '@/components/header';
+import { getWhatsNewEntries } from '@/lib/whats-new';
 
 export const metadata: Metadata = {
   title: 'Pen & Paper Games',
@@ -12,10 +13,12 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const whatsNewEntries = getWhatsNewEntries();
+
   return (
     <html lang="en">
       <body className="antialiased">
-        <Header />
+        <Header whatsNewEntries={whatsNewEntries} />
         {children}
       </body>
     </html>
