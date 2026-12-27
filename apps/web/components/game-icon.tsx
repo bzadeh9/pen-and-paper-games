@@ -32,6 +32,7 @@ export const gameColors: Record<string, { bg: string; text: string }> = {
   'virtue-memory': { bg: 'bg-mauve/20', text: 'text-mauve' },
   'flower-hop': { bg: 'bg-tea-green/20', text: 'text-tea-green' },
   'stained-glass': { bg: 'bg-mauve/20', text: 'text-mauve' },
+  'bin-it': { bg: 'bg-electric-aqua/20', text: 'text-electric-aqua' },
 };
 
 const iconPaths: Record<string, React.ReactNode> = {
@@ -534,6 +535,36 @@ const iconPaths: Record<string, React.ReactNode> = {
       {/* Colored panes */}
       <rect x="5" y="13" width="6" height="3.5" rx="0.5" fill="currentColor" opacity={0.35} stroke="none" />
       <rect x="13" y="17.5" width="6" height="3" rx="0.5" fill="currentColor" opacity={0.2} stroke="none" />
+    </>
+  ),
+
+  /**
+   * Bin It – a 3-column H/T/O place-value table with a small bin in the first
+   * column and a tilted die hovering above.
+   */
+  'bin-it': (
+    <>
+      {/* Place-value table (3 columns) */}
+      <rect x="3" y="11" width="18" height="10" rx="1.5" strokeWidth={1.7} />
+      <line x1="9" y1="11" x2="9" y2="21" strokeWidth={1.3} opacity={0.7} />
+      <line x1="15" y1="11" x2="15" y2="21" strokeWidth={1.3} opacity={0.7} />
+      {/* Mini bin inside the first (Hundreds) column */}
+      <path d="M4.6 17.2h2.8l-.3 2.5H4.9l-.3-2.5z" strokeWidth={1.1} />
+      <line x1="4.3" y1="17.2" x2="7.7" y2="17.2" strokeWidth={1.1} strokeLinecap="round" />
+      {/* Tilted die above table */}
+      <rect
+        x="9"
+        y="2.5"
+        width="6"
+        height="6"
+        rx="1.2"
+        transform="rotate(12 12 5.5)"
+        fill="currentColor"
+        fillOpacity={0.2}
+        strokeWidth={1.5}
+      />
+      <circle cx="11.2" cy="4.6" r="0.7" fill="currentColor" stroke="none" />
+      <circle cx="12.9" cy="6.4" r="0.7" fill="currentColor" stroke="none" />
     </>
   ),
 };
