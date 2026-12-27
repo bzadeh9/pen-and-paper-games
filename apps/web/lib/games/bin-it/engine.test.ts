@@ -126,13 +126,13 @@ describe('BinItEngine', () => {
     expect(engine.getState().currentRound).toBe(2);
     expect(engine.getState().currentPlayer).toBe(2);
 
-    // Round 2: P2 builds 961 (bin 2), P1 builds 610 (bin 0)
-    // Cumulative: P1 = 852 + 610 = 1462, P2 = 743 + 961 = 1704 -> P2 wins overall!
+    // Round 2: P2 builds 861 (bin 2), P1 builds 750 (bin 0)
+    // Cumulative: P1 = 852 + 750 = 1602, P2 = 743 + 861 = 1604 -> P2 wins on the final roll!
     const round2Moves: Array<[number, 'hundreds' | 'tens' | 'ones' | 'bin']> = [
-      [9, 'hundreds'], // P2
-      [6, 'hundreds'], // P1
+      [8, 'hundreds'], // P2
+      [7, 'hundreds'], // P1
       [6, 'tens'], // P2
-      [1, 'tens'], // P1
+      [5, 'tens'], // P1
       [2, 'bin'], // P2
       [0, 'bin'], // P1
       [1, 'ones'], // P2
@@ -146,8 +146,27 @@ describe('BinItEngine', () => {
 
     const finalState = engine.getState();
     expect(finalState.status).toBe('ended');
-    expect(finalState.totalScores[1]).toBe(1462);
-    expect(finalState.totalScores[2]).toBe(1704);
+    expect(finalState.totalScores[1]).toBe(1602);
+    expect(finalState.totalScores[2]).toBe(1604);
     expect(finalState.winner).toBe(2);
+    expect(finalState.endedEarly).toBe(false);
+  });
+
+  it('automatically ends the game early when one player clinches an unbeatable lead', () => {
+    const engine = new BinItEngine({ dieType: 'd10', totalRounds: 1 });
+
+    // P1 places 9 in hundreds (min 900)
+    engine.rollDie(9);
+    expect(engine.placeRoll('hundreds')).toBe(true);
+    expect(engine.getState().status).toBe('playing');
+
+    // P2 places 4 in hundreds (max 499) -> P1 has mathematically won!
+    engine.rollDie(4);
+    expect(engine.placeRoll('hundreds')).toBe(true);
+
+    const state = engine.getState();
+    expect(state.status).toBe('ended');
+    expect(state.winner).toBe(1);
+    expect(state.endedEarly).toBe(true);
   });
 });

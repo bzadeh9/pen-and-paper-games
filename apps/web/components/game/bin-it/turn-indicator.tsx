@@ -17,6 +17,7 @@ interface TurnIndicatorProps {
   currentRoll: number | null;
   gameStatus: GameStatus;
   winner: Player | 'tie' | null;
+  endedEarly: boolean;
   player1Total: number;
   player2Total: number;
   latestRound: CompletedRound | null;
@@ -33,6 +34,7 @@ export function TurnIndicator({
   currentRoll,
   gameStatus,
   winner,
+  endedEarly,
   player1Total,
   player2Total,
   latestRound,
@@ -75,6 +77,11 @@ export function TurnIndicator({
             </span>
           )}
         </div>
+        {endedEarly && (
+          <p className="mt-1.5 text-sm text-foreground/70">
+            Unbeatable lead — no more rolls needed!
+          </p>
+        )}
       </div>
     );
   }

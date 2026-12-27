@@ -53,6 +53,7 @@ export interface GameState {
     2: number;
   };
   winner: Player | 'tie' | null;
+  endedEarly: boolean;
   lastPlacement: PlacementRecord | null;
 }
 

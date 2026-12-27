@@ -370,6 +370,7 @@ export default function BinItGame() {
             currentRoll={gameState.currentRoll}
             gameStatus={gameState.status}
             winner={gameState.winner}
+            endedEarly={gameState.endedEarly}
             player1Total={gameState.totalScores[1]}
             player2Total={gameState.totalScores[2]}
             latestRound={latestRound}
@@ -459,6 +460,10 @@ export default function BinItGame() {
               player={1}
               playerName={player1Name}
               board={gameState.boards[1]}
+              binHistory={gameState.roundHistory
+                .filter((r) => r.round < gameState.currentRound)
+                .map((r) => r.player1Board.bin)
+                .filter((v): v is number => v !== null)}
               totalScore={gameState.totalScores[1]}
               isActiveTurn={
                 (gameState.status === 'playing' ||
@@ -488,6 +493,10 @@ export default function BinItGame() {
               player={2}
               playerName={player2Name}
               board={gameState.boards[2]}
+              binHistory={gameState.roundHistory
+                .filter((r) => r.round < gameState.currentRound)
+                .map((r) => r.player2Board.bin)
+                .filter((v): v is number => v !== null)}
               totalScore={gameState.totalScores[2]}
               isActiveTurn={
                 gameState.status === 'playing' && gameState.currentPlayer === 2

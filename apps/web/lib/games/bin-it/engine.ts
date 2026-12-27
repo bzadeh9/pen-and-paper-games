@@ -38,6 +38,31 @@ export function getAvailableSlots(board: PlayerBoard): SlotType[] {
   return ALL_SLOTS.filter((slot) => board[slot] === null);
 }
 
+export function getDieBounds(dieType: DieType): { min: number; max: number } {
+  return dieType === 'd6' ? { min: 1, max: 6 } : { min: 0, max: 9 };
+}
+
+/**
+ * Computes the minimum and maximum possible 3-digit score a player's board
+ * can reach once all remaining empty slots are filled.
+ */
+export function getBoardScoreRange(
+  board: PlayerBoard,
+  dieType: DieType
+): { min: number; max: number } {
+  const { min, max } = getDieBounds(dieType);
+  return {
+    min:
+      (board.hundreds ?? min) * 100 +
+      (board.tens ?? min) * 10 +
+      (board.ones ?? min),
+    max:
+      (board.hundreds ?? max) * 100 +
+      (board.tens ?? max) * 10 +
+      (board.ones ?? max),
+  };
+}
+
 export function rollValueForDie(
   dieType: DieType,
   rng: () => number = Math.random
@@ -198,6 +223,13 @@ export class BinItEngine {
       return true;
     }
 
+    // Automatically end the game when one player has mathematically clinched the win
+    const clinchedWinner = this.getClinchedWinner();
+    if (clinchedWinner !== null) {
+      this.completeCurrentRound(clinchedWinner);
+      return true;
+    }
+
     // Alternate to the other player if they still have empty slots
     const otherPlayer: Player = player === 1 ? 2 : 1;
     if (!isBoardComplete(this.state.boards[otherPlayer])) {
@@ -207,7 +239,34 @@ export class BinItEngine {
     return true;
   }
 
-  private completeCurrentRound(): void {
+  /**
+   * Returns 1 or 2 if that player's minimum guaranteed cumulative total
+   * strictly exceeds the opponent's maximum possible cumulative total.
+   */
+  private getClinchedWinner(): Player | null {
+    const dieType = this.state.config.dieType;
+    const { min, max } = getDieBounds(dieType);
+    const futureRounds = Math.max(
+      0,
+      this.state.config.totalRounds - this.state.currentRound
+    );
+    const minRoundScore = min * 111;
+    const maxRoundScore = max * 111;
+
+    const p1Range = getBoardScoreRange(this.state.boards[1], dieType);
+    const p2Range = getBoardScoreRange(this.state.boards[2], dieType);
+
+    const p1Min = this.state.totalScores[1] + p1Range.min + futureRounds * minRoundScore;
+    const p1Max = this.state.totalScores[1] + p1Range.max + futureRounds * maxRoundScore;
+    const p2Min = this.state.totalScores[2] + p2Range.min + futureRounds * minRoundScore;
+    const p2Max = this.state.totalScores[2] + p2Range.max + futureRounds * maxRoundScore;
+
+    if (p1Min > p2Max) return 1;
+    if (p2Min > p1Max) return 2;
+    return null;
+  }
+
+  private completeCurrentRound(forcedWinner?: Player): void {
     const p1Score = calculateBoardNumber(this.state.boards[1]);
     const p2Score = calculateBoardNumber(this.state.boards[2]);
 
@@ -227,12 +286,20 @@ export class BinItEngine {
     this.state.totalScores[1] += p1Score;
     this.state.totalScores[2] += p2Score;
 
+    if (forcedWinner !== undefined) {
+      this.state.status = 'ended';
+      this.state.winner = forcedWinner;
+      this.state.endedEarly = true;
+      return;
+    }
+
     if (this.state.currentRound >= this.state.config.totalRounds) {
       this.state.status = 'ended';
       const total1 = this.state.totalScores[1];
       const total2 = this.state.totalScores[2];
       this.state.winner =
         total1 > total2 ? 1 : total2 > total1 ? 2 : 'tie';
+      this.state.endedEarly = false;
     } else {
       this.state.status = 'round-ended';
     }
