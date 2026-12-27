@@ -107,6 +107,7 @@ export class BinItEngine {
         2: 0,
       },
       winner: null,
+      endedEarly: false,
       lastPlacement: null,
     };
   }
