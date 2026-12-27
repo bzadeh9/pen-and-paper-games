@@ -9,6 +9,7 @@ interface PlayerTableProps {
   player: Player;
   playerName: string;
   board: PlayerBoard;
+  binHistory: number[];
   totalScore: number;
   isActiveTurn: boolean;
   canPlace: boolean;
@@ -43,6 +44,7 @@ export function PlayerTable({
   player,
   playerName,
   board,
+  binHistory,
   totalScore,
   isActiveTurn,
   canPlace,
@@ -128,8 +130,8 @@ export function PlayerTable({
         </div>
       </div>
 
-      {/* White Number Table: Hundreds | Tens | Ones */}
-      <div className="grid grid-cols-3 divide-x-2 divide-ink-black/20 bg-white">
+      {/* White Number Table: Hundreds | Tens | Ones | Bin */}
+      <div className="grid grid-cols-[1fr_1fr_1fr_0.75fr] divide-x-2 divide-ink-black/20 bg-white">
         {/* Column Headers */}
         <div className="border-b-2 border-ink-black/20 bg-white px-2 py-2 text-center">
           <div className="text-xs font-bold uppercase tracking-wider text-ink-black/70">
@@ -149,10 +151,16 @@ export function PlayerTable({
           </div>
           <div className="text-[11px] font-mono text-ink-black/50">1s</div>
         </div>
+        <div className="border-b-2 border-ink-black/20 bg-white px-2 py-2 text-center">
+          <div className="flex items-center justify-center gap-1 text-xs font-bold uppercase tracking-wider text-ink-black/70">
+            <TrashBinIcon className="h-3.5 w-3.5 shrink-0" />
+            <span>Bin</span>
+          </div>
+          <div className="text-[11px] font-mono text-ink-black/50">Discard</div>
+        </div>
 
-        {/* HUNDREDS CELL (contains main Hundreds placement area + small Bin tucked in corner) */}
-        <div className="relative flex min-h-[168px] flex-col justify-between bg-white p-2">
-          {/* Main Hundreds placement target */}
+        {/* HUNDREDS CELL */}
+        <div className="flex min-h-[152px] flex-col bg-white p-2">
           <button
             ref={slotRefs?.hundreds}
             type="button"
@@ -186,54 +194,10 @@ export function PlayerTable({
               <span className="text-xs text-ink-black/30">Empty</span>
             )}
           </button>
-
-          {/* Small Bin tucked inside the Hundreds column */}
-          <div className="mt-1.5 flex justify-start">
-            <button
-              ref={slotRefs?.bin}
-              type="button"
-              disabled={!canPlace || !binEmpty}
-              onClick={(e) => {
-                e.stopPropagation();
-                onSelectSlot('bin');
-              }}
-              aria-label={`${playerName} Bin${
-                board.bin !== null ? `: ${board.bin} discarded` : ' (empty)'
-              }`}
-              data-testid={`p${player}-slot-bin`}
-              className={`flex items-center gap-1.5 rounded-lg border px-2 py-1 text-left transition-all ${
-                canPlace && binEmpty
-                  ? 'cursor-pointer border-dashed border-ink-black/60 bg-powder-blush/20 hover:bg-powder-blush/35 hover:scale-[1.03]'
-                  : board.bin !== null
-                    ? 'cursor-default border-ink-black/25 bg-ink-black/5'
-                    : 'cursor-default border-ink-black/20 bg-white text-ink-black/45'
-              }`}
-            >
-              <TrashBinIcon className="h-3.5 w-3.5 shrink-0 text-ink-black/70" />
-              <span className="text-[11px] font-semibold text-ink-black/75">
-                Bin:
-              </span>
-              {board.bin !== null ? (
-                <span
-                  className={
-                    recentlyPlacedSlot === 'bin' ? 'animate-token-pop' : ''
-                  }
-                >
-                  <PlaceValueTokens slot="bin" value={board.bin} />
-                </span>
-              ) : canPlace ? (
-                <span className="text-[11px] font-bold text-ink-black">
-                  Bin {pendingRoll}
-                </span>
-              ) : (
-                <span className="text-[11px] text-ink-black/35">—</span>
-              )}
-            </button>
-          </div>
         </div>
 
         {/* TENS CELL */}
-        <div className="flex min-h-[168px] flex-col bg-white p-2">
+        <div className="flex min-h-[152px] flex-col bg-white p-2">
           <button
             ref={slotRefs?.tens}
             type="button"
@@ -270,7 +234,7 @@ export function PlayerTable({
         </div>
 
         {/* ONES CELL */}
-        <div className="flex min-h-[168px] flex-col bg-white p-2">
+        <div className="flex min-h-[152px] flex-col bg-white p-2">
           <button
             ref={slotRefs?.ones}
             type="button"
@@ -304,6 +268,58 @@ export function PlayerTable({
               <span className="text-xs text-ink-black/30">Empty</span>
             )}
           </button>
+        </div>
+
+        {/* BIN COLUMN (current round discard + history of previously binned digits) */}
+        <div className="flex min-h-[152px] flex-col justify-between bg-ink-black/[0.02] p-2">
+          <button
+            ref={slotRefs?.bin}
+            type="button"
+            disabled={!canPlace || !binEmpty}
+            onClick={() => onSelectSlot('bin')}
+            aria-label={`${playerName} Bin${
+              board.bin !== null ? `: ${board.bin} discarded` : ' (empty)'
+            }`}
+            data-testid={`p${player}-slot-bin`}
+            className={`flex flex-1 w-full flex-col items-center justify-center gap-1 rounded-lg p-2 transition-all ${
+              canPlace && binEmpty
+                ? 'cursor-pointer border-2 border-dashed border-ink-black/50 bg-powder-blush/20 hover:bg-powder-blush/35'
+                : 'cursor-default border border-transparent'
+            }`}
+          >
+            <TrashBinIcon className="h-5 w-5 text-ink-black/55" />
+            {board.bin !== null ? (
+              <div
+                className={
+                  recentlyPlacedSlot === 'bin' ? 'animate-token-pop' : ''
+                }
+              >
+                <PlaceValueTokens slot="bin" value={board.bin} />
+              </div>
+            ) : canPlace ? (
+              <span className="text-xs font-bold text-ink-black">
+                Bin {pendingRoll}
+              </span>
+            ) : (
+              <span className="text-xs text-ink-black/30">Empty</span>
+            )}
+          </button>
+
+          {binHistory.length > 0 && (
+            <div
+              data-testid={`p${player}-bin-history`}
+              className="mt-1.5 border-t border-ink-black/15 pt-1.5 text-center"
+            >
+              <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-ink-black/50">
+                History
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-1">
+                {binHistory.map((digit, idx) => (
+                  <PlaceValueTokens key={idx} slot="bin" value={digit} />
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

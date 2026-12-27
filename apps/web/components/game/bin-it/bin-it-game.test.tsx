@@ -34,9 +34,9 @@ describe('BinItGame', () => {
     expect(screen.getByTestId('p1-slot-bin')).toBeInTheDocument();
   });
 
-  it('completes a full 1-round game with rolling animation and strategic placement', async () => {
-    // Switch Math.random to deterministic sequence for 8 rolls (P1 and P2 alternating)
-    const rolls = [0.9, 0.4, 0.7, 0.3, 0.1, 0.0, 0.5, 0.2]; // digits: 9, 4, 7, 3, 1, 0, 5, 2
+  it('automatically ends a 1-round game as soon as one player clinches the win', async () => {
+    // P1 rolls 9, P2 rolls 4 -> P1 min 900 > P2 max 499
+    const rolls = [0.9, 0.4];
     let callIdx = 0;
     const randomSpy = vi
       .spyOn(Math, 'random')
@@ -58,29 +58,18 @@ describe('BinItGame', () => {
       });
     };
 
-    // P1 rolls 9 -> Hundreds, P2 rolls 4 -> Hundreds
+    // P1 rolls 9 -> Hundreds, P2 rolls 4 -> Hundreds (auto-win!)
     rollAndPlace('p1-slot-hundreds');
     rollAndPlace('p2-slot-hundreds');
-
-    // P1 rolls 7 -> Tens, P2 rolls 3 -> Tens
-    rollAndPlace('p1-slot-tens');
-    rollAndPlace('p2-slot-tens');
-
-    // P1 rolls 1 -> Bin, P2 rolls 0 -> Bin
-    rollAndPlace('p1-slot-bin');
-    rollAndPlace('p2-slot-bin');
-
-    // P1 rolls 5 -> Ones (975), P2 rolls 2 -> Ones (432)
-    rollAndPlace('p1-slot-ones');
-    rollAndPlace('p2-slot-ones');
 
     await act(async () => {
       await Promise.resolve();
     });
 
     expect(screen.getByText('Game Over!')).toBeInTheDocument();
-    expect(screen.getByTestId('player-1-total-score')).toHaveTextContent('975');
-    expect(screen.getByTestId('player-2-total-score')).toHaveTextContent('432');
+    expect(
+      screen.getByText(/no more rolls needed/i)
+    ).toBeInTheDocument();
     expect(screen.getByText(/Player 1 Wins!/i)).toBeInTheDocument();
 
     randomSpy.mockRestore();
