@@ -42,8 +42,12 @@ describe('HoldTheLine GameBoard', () => {
   };
 
   beforeEach(() => {
-    window.AudioContext = vi.fn().mockImplementation(() => audioContextMock);
-    win.webkitAudioContext = vi.fn().mockImplementation(() => audioContextMock);
+    window.AudioContext = vi.fn(function () {
+      return audioContextMock;
+    }) as unknown as typeof AudioContext;
+    win.webkitAudioContext = vi.fn(function () {
+      return audioContextMock;
+    }) as unknown as typeof AudioContext;
   });
 
   afterEach(() => {
