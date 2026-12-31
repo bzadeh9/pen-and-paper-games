@@ -55,7 +55,9 @@ describe('MazeGameEngine', () => {
 
     it('should not have a currentPlayer field (simultaneous movement)', () => {
       const state = engine.getState();
-      expect((state as Record<string, unknown>).currentPlayer).toBeUndefined();
+      expect(
+        (state as unknown as Record<string, unknown>).currentPlayer
+      ).toBeUndefined();
     });
 
     it('should generate passages (maze has connections from start)', () => {

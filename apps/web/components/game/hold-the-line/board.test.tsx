@@ -24,27 +24,31 @@ const audioContextMock = {
   currentTime: 0,
 };
 
+type WindowWithWebkitAudio = Window &
+  typeof globalThis & {
+    webkitAudioContext?: typeof AudioContext;
+  };
+
+const win = window as WindowWithWebkitAudio;
 const originalAudioContext = window.AudioContext;
-const originalWebkitAudioContext = window.webkitAudioContext;
+const originalWebkitAudioContext = win.webkitAudioContext;
 
 describe('HoldTheLine GameBoard', () => {
   const defaultProps = {
-    player1Color: 'cherryBlossom' as const,
-    player2Color: 'dustyMauve' as const,
+    player1Color: 'powderBlush' as const,
+    player2Color: 'periwinkle' as const,
     player1Name: 'Player 1',
     player2Name: 'Player 2',
   };
 
   beforeEach(() => {
-    // @ts-expect-error AudioContext mock for tests
     window.AudioContext = vi.fn().mockImplementation(() => audioContextMock);
-    // @ts-expect-error webkitAudioContext mock for tests
-    window.webkitAudioContext = vi.fn().mockImplementation(() => audioContextMock);
+    win.webkitAudioContext = vi.fn().mockImplementation(() => audioContextMock);
   });
 
   afterEach(() => {
     window.AudioContext = originalAudioContext;
-    window.webkitAudioContext = originalWebkitAudioContext;
+    win.webkitAudioContext = originalWebkitAudioContext;
   });
 
   it('draws a line after choosing which end to connect from', () => {

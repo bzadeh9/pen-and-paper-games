@@ -25,10 +25,11 @@ const audioContextMock = {
   currentTime: 0,
 };
 
-// @ts-expect-error AudioContext mock for tests
 window.AudioContext = vi.fn().mockImplementation(() => audioContextMock);
-// @ts-expect-error webkitAudioContext mock for tests
-window.webkitAudioContext = vi.fn().mockImplementation(() => audioContextMock);
+(
+  window as Window &
+    typeof globalThis & { webkitAudioContext?: typeof AudioContext }
+).webkitAudioContext = vi.fn().mockImplementation(() => audioContextMock);
 
 describe('KnightChase GameBoard', () => {
   const defaultProps = {
