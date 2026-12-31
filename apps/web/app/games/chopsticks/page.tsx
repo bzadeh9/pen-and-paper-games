@@ -1,7 +1,7 @@
 'use client';
 
 import { GameIcon, gameColors } from '@/components/game-icon';
-import React, { useState, useMemo, useCallback, useEffect } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { Board } from '@/components/game/chopsticks/board';
 import { ChopsticksEngine } from '@/lib/games/chopsticks/engine';
 import {
@@ -35,7 +35,11 @@ export default function ChopsticksPage() {
     (attackerHand: Hand, targetHand: Hand) => {
       const success = engine.attack(attackerHand, targetHand);
       if (success) {
-        setGameState(engine.getState());
+        const nextState = engine.getState();
+        setGameState(nextState);
+        if (nextState.status === 'ended' && nextState.winner) {
+          setStats(recordGame(nextState.winner));
+        }
       }
     },
     [engine]
@@ -45,7 +49,11 @@ export default function ChopsticksPage() {
     (newLeft: number, newRight: number) => {
       const success = engine.split(newLeft, newRight);
       if (success) {
-        setGameState(engine.getState());
+        const nextState = engine.getState();
+        setGameState(nextState);
+        if (nextState.status === 'ended' && nextState.winner) {
+          setStats(recordGame(nextState.winner));
+        }
       }
     },
     [engine]
@@ -83,14 +91,6 @@ export default function ChopsticksPage() {
   const cancelEditName = useCallback(() => {
     setEditingPlayer(null);
   }, []);
-
-  // Record game when it ends
-  useEffect(() => {
-    if (gameState.status === 'ended' && gameState.winner) {
-      const newStats = recordGame(gameState.winner);
-      setStats(newStats);
-    }
-  }, [gameState.status, gameState.winner]);
 
   const currentPlayerName =
     gameState.currentPlayer === 1 ? player1Name : player2Name;
