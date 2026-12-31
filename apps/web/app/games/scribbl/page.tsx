@@ -83,15 +83,16 @@ export default function ScribblPage() {
   useEffect(() => {
     const drawing = phase === 'scribble' || phase === 'complete';
     if (mode !== 'flip' || !drawing || reducedMotion) {
-      setAutoFlipped(false);
       return;
     }
-    setAutoFlipped(false);
     const id = setInterval(() => {
       setAutoFlipped((v) => !v);
     }, FLIP_INTERVAL_MS);
     // `phase` drives restart so the flip resets when Player 2 takes over.
-    return () => clearInterval(id);
+    return () => {
+      clearInterval(id);
+      setAutoFlipped(false);
+    };
   }, [phase, mode, reducedMotion]);
 
   const handleUndo = useCallback(() => {
