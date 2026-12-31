@@ -121,6 +121,6 @@ describe('KnightChase GameBoard', () => {
     expect(style).toContain('aspect-ratio: 1 / 1');
 
     // Check that grid uses fractional units for responsiveness
-    expect(style).toContain('repeat(8, minmax(0, 1fr))');
+    expect(style).toMatch(/repeat\(8,\s*minmax\(0(px)?,\s*1fr\)\)/);
   });
 });

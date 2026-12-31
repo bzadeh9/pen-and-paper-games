@@ -30,12 +30,12 @@ export function GameBoard({ gridSize, onGameEnd, onStatusChange }: GameBoardProp
 
   const refresh = () => setGameState(engine.getState());
 
-  // Sync external gridSize prop into engine (only takes effect during hiding phase)
-  useEffect(() => {
+  const [prevGridSize, setPrevGridSize] = useState(gridSize);
+  if (gridSize !== prevGridSize) {
+    setPrevGridSize(gridSize);
     engine.setGridSize(gridSize ?? DEFAULT_GRID_SIZE);
-    refresh();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gridSize]);
+    setGameState(engine.getState());
+  }
 
   // Notify parent when game phase changes
   useEffect(() => {

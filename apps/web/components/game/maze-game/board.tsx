@@ -118,10 +118,11 @@ export function GameBoard({ onGameEnd }: GameBoardProps) {
   );
   const [gameState, setGameState] = useState<MazeGameState>(() => engine.getState());
 
-  // Sync state when engine changes
-  useEffect(() => {
+  const [prevEngine, setPrevEngine] = useState(engine);
+  if (engine !== prevEngine) {
+    setPrevEngine(engine);
     setGameState(engine.getState());
-  }, [engine]);
+  }
 
   const p1ValidDirs = useMemo(
     () => (gameState.status === 'playing' ? engine.getValidDirectionsForPlayer(1) : []),
