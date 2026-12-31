@@ -98,16 +98,17 @@ export function WhatsNewDialog({
   onMobileSelect,
 }: WhatsNewDialogProps) {
   const [open, setOpen] = React.useState(false);
-  const [mounted, setMounted] = React.useState(false);
-  const [seenIds, setSeenIds] = React.useState<Set<string> | null>(null);
+  const mounted = React.useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
+  const [seenIds, setSeenIds] = React.useState<Set<string> | null>(() =>
+    typeof window !== 'undefined' ? loadSeenIds() : null
+  );
   const [newlyHighlightedIds, setNewlyHighlightedIds] = React.useState<
     Set<string>
   >(new Set());
-
-  React.useEffect(() => {
-    setMounted(true);
-    setSeenIds(loadSeenIds());
-  }, []);
 
   React.useEffect(() => {
     if (!open) return;

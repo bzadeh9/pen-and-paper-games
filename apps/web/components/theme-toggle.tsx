@@ -6,8 +6,15 @@ import { cn } from '@/lib/utils';
 type Theme = 'light' | 'dark' | 'system';
 
 export function ThemeToggle() {
-  const [theme, setTheme] = React.useState<Theme>('system');
-  const [mounted, setMounted] = React.useState(false);
+  const mounted = React.useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
+  const [theme, setTheme] = React.useState<Theme>(() => {
+    if (typeof window === 'undefined') return 'system';
+    return (localStorage.getItem('theme') as Theme | null) ?? 'system';
+  });
   const [isOpen, setIsOpen] = React.useState(false);
 
   const applyTheme = React.useCallback((newTheme: Theme) => {
@@ -27,15 +34,8 @@ export function ThemeToggle() {
   }, []);
 
   React.useEffect(() => {
-    setMounted(true);
-    const savedTheme = localStorage.getItem('theme') as Theme | null;
-    if (savedTheme) {
-      setTheme(savedTheme);
-      applyTheme(savedTheme);
-    } else {
-      applyTheme('system');
-    }
-  }, [applyTheme]);
+    applyTheme(theme);
+  }, [theme, applyTheme]);
 
   const handleThemeChange = (newTheme: Theme) => {
     setTheme(newTheme);
