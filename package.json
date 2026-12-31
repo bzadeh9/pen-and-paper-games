@@ -14,7 +14,7 @@
     "precommit": "pnpm run format && pnpm run lint && pnpm run test"
   },
   "devDependencies": {
-    "@changesets/cli": "^2.27.9",
+    "@changesets/cli": "^3.2.0",
     "prettier": "^3.4.2",
     "turbo": "^2.3.3"
   },
