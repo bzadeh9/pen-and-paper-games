@@ -33,6 +33,7 @@ export const gameColors: Record<string, { bg: string; text: string }> = {
   'flower-hop': { bg: 'bg-tea-green/20', text: 'text-tea-green' },
   'stained-glass': { bg: 'bg-mauve/20', text: 'text-mauve' },
   'bin-it': { bg: 'bg-electric-aqua/20', text: 'text-electric-aqua' },
+  backgammon: { bg: 'bg-apricot-cream/20', text: 'text-apricot-cream' },
 };
 
 const iconPaths: Record<string, React.ReactNode> = {
@@ -565,6 +566,20 @@ const iconPaths: Record<string, React.ReactNode> = {
       />
       <circle cx="11.2" cy="4.6" r="0.7" fill="currentColor" stroke="none" />
       <circle cx="12.9" cy="6.4" r="0.7" fill="currentColor" stroke="none" />
+    </>
+  ),
+
+  /**
+   * Backgammon – framed board with opposing triangular points and two checkers.
+   */
+  backgammon: (
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="1.5" strokeWidth={1.7} />
+      <line x1="12" y1="4" x2="12" y2="20" strokeWidth={1.5} />
+      <path d="M5.5 4l2 6 2-6M14.5 4l2 6 2-6" strokeWidth={1.3} strokeLinejoin="round" />
+      <path d="M5.5 20l2-6 2 6M14.5 20l2-6 2 6" strokeWidth={1.3} strokeLinejoin="round" />
+      <circle cx="7.5" cy="7" r="1.1" fill="currentColor" stroke="none" />
+      <circle cx="16.5" cy="17" r="1.1" fill="currentColor" stroke="none" />
     </>
   ),
 };
