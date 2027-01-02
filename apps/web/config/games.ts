@@ -126,6 +126,14 @@ export const games: GameMetadata[] = [
     tags: ['2-Player', 'Quick', 'Family'],
   },
   {
+    id: 'backgammon',
+    name: 'Backgammon',
+    description: 'Race your 15 checkers home, hit opponent blots, and bear off first!',
+    href: '/games/backgammon',
+    category: 'Strategy',
+    tags: ['2-Player', 'Complex'],
+  },
+  {
     id: 'abbee-and-dot',
     name: 'Abbee & Dot',
     description: 'Baha\'i Ayyam-i-Ha games with Abbee and Dot the bees!',
